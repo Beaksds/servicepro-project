@@ -3,7 +3,7 @@
 
 URL="${1:-http://127.0.0.1:8080/api/health}"
 
-# Получаем HTTP-статус, отключая вывод тела ответа
+# Выполняем curl и сохраняем HTTP-статус и код завершения
 HTTP_CODE=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 5 "$URL")
 CURL_EXIT=$?
 
