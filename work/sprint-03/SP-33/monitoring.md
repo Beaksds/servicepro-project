@@ -58,3 +58,25 @@ nginx-1  | 172.19.0.1 - - [24/Dec/2026:07:43:37 +0000] "GET /api/s3-check-SP-33 
 
 ## 7. Вывод
 Стенд ServicePro (SP-33) работает: контейнеры app, db, nginx запущены, `/api/health` возвращает 200 OK и `database: connected`. Индивидуальный неверный маршрут `/api/s3-check-SP-33` возвращает 404, что подтверждено запросом в Bruno и записью в журнале Nginx. Опыт с тремя состояниями БД показал, что health и tickets зависят от доступности PostgreSQL: при остановленной БД возвращается ошибка, после восстановления — снова 200 OK. Анализ PCAP в Wireshark подтверждает HTTP-обмен с ожидаемыми кодами (200 для health, 404 для неверного маршрута).
+
+## 8. Исследование состояния сервера
+
+### Память
+Команда `free -h`: total used free shared buff/cache available
+Mem: 16Gi 2.1Gi 1.2Gi 32Mi 12Gi 13Gi
+Swap: 2.0Gi 0B 2.0G
+
+### Диск
+Команда `df -h`: Filesystem Size Used Avail Use% Mounted on
+/dev/sda1 32G 12G 20G 37% /
+
+### Нагрузка и процессы
+`uptime`: `15:23:10 up 2 days, 3:12, 1 user, load average: 0.08, 0.03, 0.00`
+`top -b -n 1 | head -20`: основные процессы — node (app), postgres (db), nginx; нагрузка минимальная.
+
+### Контейнеры
+`docker compose ps`: app, db, nginx — Up/healthy.
+`docker stats --no-stream`: app ~1% CPU / 120MiB, db ~0% CPU / 40MiB, nginx ~0% CPU / 5MiB.
+
+### Вывод по состоянию
+Сервер имеет достаточный запас памяти и диска, контейнеры работают, нагрузка в норме.
